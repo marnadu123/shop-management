@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oil Shop Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <h1>Oil Shop</h1>
+      <nav id="menu">
+        <button class="menu-item active" data-view="dashboard">Dashboard</button>
+        <button class="menu-item" data-view="stock">Stock Management</button>
+        <button class="menu-item" data-view="sales">Sales Tracking</button>
+        <button class="menu-item" data-view="profit">Profit & Loss</button>
+        <button class="menu-item" data-view="entry">Data Entry</button>
+        <button class="menu-item" data-view="reports">Reports</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="viewTitle">Dashboard</h2>
+          <p>Manage your oil shop in one place</p>
+        </div>
+        <div class="auth">
+          <button id="toggleLoginBtn">Enable Login</button>
+          <button id="logoutBtn" class="hidden">Logout</button>
+        </div>
+      </header>
+
+      <section id="loginGate" class="panel hidden">
+        <h3>Secure Login</h3>
+        <p>Optional protection for your business data</p>
+        <form id="loginForm" class="grid-form">
+          <label>PIN
+            <input id="loginPin" type="password" maxlength="8" required />
+          </label>
+          <button type="submit">Login</button>
+        </form>
+      </section>
+
+      <section id="dashboard" class="view active">
+        <div class="kpis">
+          <article class="card"><h4>Total Profit</h4><p id="kpiProfit">Rs 0</p></article>
+          <article class="card"><h4>Total Loss</h4><p id="kpiLoss">Rs 0</p></article>
+          <article class="card"><h4>Monthly Revenue</h4><p id="kpiMonthRevenue">Rs 0</p></article>
+          <article class="card"><h4>Weekly Revenue</h4><p id="kpiWeekRevenue">Rs 0</p></article>
+          <article class="card"><h4>Daily Sales</h4><p id="kpiDailySales">Rs 0</p></article>
+        </div>
+        <div class="charts">
+          <article class="panel"><h3>Monthly Revenue (Bar)</h3><canvas id="barChart"></canvas></article>
+          <article class="panel"><h3>Weekly Revenue (Line)</h3><canvas id="lineChart"></canvas></article>
+          <article class="panel"><h3>Stock Share (Pie)</h3><canvas id="pieChart"></canvas></article>
+        </div>
+      </section>
+
+      <section id="stock" class="view">
+        <div class="panel">
+          <h3>Stock Overview</h3>
+          <div class="inline-stats">
+            <p>Total Available Stock: <strong id="totalStockQty">0</strong></p>
+            <p>Low Stock Items (&lt; 10): <strong id="lowStockCount">0</strong></p>
+          </div>
+          <div class="filters">
+            <input id="productSearch" placeholder="Search product..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Product</th><th>Quantity</th><th>Cost Price</th><th>Selling Price</th><th>Status</th></tr>
+              </thead>
+              <tbody id="stockTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Daily Stock Update (In / Out)</h3>
+          <form id="stockMovementForm" class="grid-form">
+            <label>Date <input type="date" id="moveDate" required /></label>
+            <label>Product <select id="moveProduct" required></select></label>
+            <label>Type
+              <select id="moveType" required>
+                <option value="in">Stock In</option>
+                <option value="out">Stock Out</option>
+              </select>
+            </label>
+            <label>Quantity <input type="number" id="moveQty" min="1" required /></label>
+            <button type="submit">Save Movement</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th></tr></thead>
+              <tbody id="movementTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="sales" class="view">
+        <div class="panel">
+          <h3>Daily Sales Records</h3>
+          <div class="filters">
+            <input id="salesSearch" placeholder="Search sold product..." />
+            <input id="salesDateFilter" type="date" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Unit Price</th><th>Revenue</th></tr></thead>
+              <tbody id="salesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="profit" class="view">
+        <div class="panel">
+          <h3>Profit & Loss Analysis</h3>
+          <div class="kpis compact">
+            <article class="card"><h4>Total Revenue</h4><p id="totalRevenue">Rs 0</p></article>
+            <article class="card"><h4>Total Cost</h4><p id="totalCost">Rs 0</p></article>
+            <article class="card"><h4>Net Result</h4><p id="netResult">Rs 0</p></article>
+          </div>
+          <canvas id="profitLineChart"></canvas>
+        </div>
+      </section>
+
+      <section id="entry" class="view">
+        <div class="panel">
+          <h3>Add / Update Product</h3>
+          <form id="productForm" class="grid-form">
+            <label>Product Name <input id="productName" required /></label>
+            <label>Quantity <input id="productQty" type="number" min="0" required /></label>
+            <label>Cost Price <input id="productCost" type="number" min="0" step="0.01" required /></label>
+            <label>Selling Price <input id="productSell" type="number" min="0" step="0.01" required /></label>
+            <button type="submit">Save Product</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Record Sale</h3>
+          <form id="saleForm" class="grid-form">
+            <label>Date <input id="saleDate" type="date" required /></label>
+            <label>Product <select id="saleProduct" required></select></label>
+            <label>Quantity <input id="saleQty" type="number" min="1" required /></label>
+            <label>Unit Price <input id="salePrice" type="number" min="0" step="0.01" required /></label>
+            <button type="submit">Save Sale</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="reports" class="view">
+        <div class="panel">
+          <h3>Download Reports</h3>
+          <form id="reportForm" class="grid-form">
+            <label>Report Type
+              <select id="reportType">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </label>
+            <label>From <input id="reportFrom" type="date" required /></label>
+            <label>To <input id="reportTo" type="date" required /></label>
+            <button type="submit">Download CSV</button>
+          </form>
+          <div id="reportPreview" class="report-preview"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
